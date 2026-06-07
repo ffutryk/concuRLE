@@ -3,15 +3,16 @@ package ar.edu.unq.concurle.concurrency;
 import ar.edu.unq.concurle.concurrency.workers.Worker;
 import ar.edu.unq.concurle.tasks.PoisonPill;
 import ar.edu.unq.concurle.tasks.Task;
-import ar.edu.unq.concurle.tasks.exceptions.PoisonPillException;
 
 public class ThreadPool {
     private Buffer buffer;
     private int workers;
+    private WorkerCounter counter;
 
-    public ThreadPool(int N, int cantWorkers) {
+    public ThreadPool(int N, int cantWorkers, WorkerCounter counter) {
         buffer = new Buffer(N);
         workers = cantWorkers;
+        this.counter = counter;
         inicializeWorkers();
     }
 
@@ -27,8 +28,10 @@ public class ThreadPool {
     }
 
     private void inicializeWorkers() {
+        counter.add(workers);
+
         for(int i = 0; i < workers; i++) {
-            Worker w = new Worker(buffer);
+            Worker w = new Worker(buffer, counter);
             w.start();
         }
     }

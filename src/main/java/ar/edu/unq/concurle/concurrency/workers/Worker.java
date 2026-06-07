@@ -1,14 +1,17 @@
 package ar.edu.unq.concurle.concurrency.workers;
 
+import ar.edu.unq.concurle.concurrency.WorkerCounter;
 import ar.edu.unq.concurle.tasks.Task;
 import ar.edu.unq.concurle.tasks.exceptions.PoisonPillException;
 import ar.edu.unq.concurle.concurrency.Buffer;
 
 public class Worker extends Thread {
     Buffer buffer;
+    WorkerCounter counter;
     
-    public Worker(Buffer buffer) {
+    public Worker(Buffer buffer, WorkerCounter counter) {
         this.buffer = buffer;
+        this.counter = counter;
     }
 
     @Override
@@ -21,5 +24,7 @@ public class Worker extends Thread {
                 break;
             }
         }
+
+        this.counter.done();
     }
 }
