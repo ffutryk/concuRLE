@@ -1,14 +1,16 @@
 package ar.edu.unq.concurle.concurrency;
 
+import ar.edu.unq.concurle.tasks.Task;
+
 public class Buffer {
-    private Object [] data;
+    private Task[] buffer;
     private int inicio = 0, fin = 0;
 
     public Buffer(int size) {
-        data = new Object [size+1];  //Tengo N+1 porque si next(Inicio) = Fin significa que el buffer esta lleno
+        buffer = new Task[size+1];  //Tengo N+1 porque si next(Inicio) = Fin significa que el buffer esta lleno
     }
     
-    public synchronized void producir (Object x) {
+    public synchronized void producir (Task task) {
         while(lleno()) {
             try{ 
                 wait();
@@ -17,7 +19,7 @@ public class Buffer {
                 return; 
             }
         }
-        data[inicio] = x;
+        buffer[inicio] = task;
         inicio = next(inicio);       //Aca paso al siguiente  
         notifyAll();
     }
@@ -29,10 +31,10 @@ public class Buffer {
             } 
             catch(Exception e) {} //No hace nada
         }
-        Object result = data[fin];
+        Task task = buffer[fin];
         fin = next(fin);
         notifyAll();
-        return result;
+        return task;
     }
 
     private boolean vacio() { 
@@ -47,6 +49,6 @@ public class Buffer {
     }
 
     private int next(int i) { 
-        return (i+1) % (data.length+1);
+        return (i+1) % (buffer.length+1);
     }
 }
