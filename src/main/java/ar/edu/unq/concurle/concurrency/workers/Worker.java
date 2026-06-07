@@ -1,6 +1,7 @@
-package threadPool;
+package ar.edu.unq.concurle.concurrency.workers;
 
-import buffer.Buffer;
+import ar.edu.unq.concurle.tasks.exceptions.PoisonPillException;
+import ar.edu.unq.concurle.concurrency.Buffer;
 
 public class Worker extends Thread {
     Buffer buffer;
@@ -15,7 +16,7 @@ public class Worker extends Thread {
             Runnable task = (Runnable) buffer.consumir();
             try {
                 task.run();
-            } catch (PoisonException e) {
+            } catch (PoisonPillException e) {
                 break;
             }
         }

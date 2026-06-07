@@ -1,4 +1,4 @@
-package buffer;
+package ar.edu.unq.concurle.concurrency;
 
 public class Buffer {
     private Object [] data;
