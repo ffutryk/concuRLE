@@ -2,11 +2,10 @@ package ar.edu.unq.concurle.concurrency;
 
 public class Buffer {
     private Object [] data;
-    private int inicio = 0, fin = 0, N;
+    private int inicio = 0, fin = 0;
 
-    public Buffer(int tamano) { 
-        N = tamano;
-        data = new Object [N+1];  //Tengo N+1 porque si next(Inicio) = Fin significa que el buffer esta lleno
+    public Buffer(int size) {
+        data = new Object [size+1];  //Tengo N+1 porque si next(Inicio) = Fin significa que el buffer esta lleno
     }
     
     public synchronized void producir (Object x) {
@@ -48,6 +47,6 @@ public class Buffer {
     }
 
     private int next(int i) { 
-        return (i+1) % (N+1); 
+        return (i+1) % (data.length+1);
     }
 }
