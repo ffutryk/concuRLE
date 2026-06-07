@@ -24,7 +24,7 @@ public class Buffer {
         notifyAll();
     }
 
-    public synchronized Object consumir() {
+    public synchronized Task consumir() {
         while(vacio()) {
             try{ 
                 wait();
