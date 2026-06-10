@@ -1,5 +1,5 @@
 package ar.edu.unq.concurle.concurrency.interfaces;
 
-public interface Future {
-    Object await();
+public interface Future<T> {
+    T await();
 }

@@ -2,23 +2,21 @@ package ar.edu.unq.concurle.concurrency;
 
 import ar.edu.unq.concurle.concurrency.interfaces.Future;
 
-public class Promise implements Future {
-    Object  valor;
+public class Promise<T> implements Future<T> {
+    T       valor;
     Boolean estaModificado = false;
 
     @Override
-    public synchronized Object await() {
+    public synchronized T await() {
         while(!estaModificado) {
             try {
                 wait();
-            } catch (Exception e) {
-                return e;
-            }
+            } catch (Exception e) {}
         }
         return valor;
     }
 
-    public synchronized void set(Object x) {
+    public synchronized void set(T x) {
         valor = x;
         estaModificado = true;
         notifyAll();
