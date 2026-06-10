@@ -1,14 +1,11 @@
 package ar.edu.unq.concurle.tasks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.LinkedList;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ar.edu.unq.concurle.concurrency.PromiseTokens;
 import ar.edu.unq.concurle.concurrency.ThreadPool;
 import ar.edu.unq.concurle.concurrency.WorkerCounter;
 import ar.edu.unq.concurle.models.RleToken;
