@@ -35,4 +35,8 @@ public class WorkerCounter {
     synchronized public void await() throws InterruptedException {
         while(count > 0) wait();
     }
+
+    public int getCantWoker(){
+        return count;
+    }
 }
