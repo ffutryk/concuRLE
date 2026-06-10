@@ -1,5 +1,7 @@
 package ar.edu.unq.concurle.concurrency;
 
+import ar.edu.unq.concurle.concurrency.interfaces.Future;
+
 public class Promise implements Future {
     Object  valor;
     Boolean estaModificado = false;
