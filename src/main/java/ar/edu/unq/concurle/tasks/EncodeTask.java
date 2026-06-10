@@ -9,7 +9,7 @@ import ar.edu.unq.concurle.models.RleToken;
 public class EncodeTask extends Task {
 
     String        segment;
-    PromiseTokens result;
+    PromiseTokens result = new PromiseTokens();
 
     public EncodeTask(String segment) {
         this.segment = segment;
