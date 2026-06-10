@@ -49,6 +49,6 @@ public class Buffer {
     }
 
     private int next(int i) { 
-        return (i+1) % (buffer.length+1);
+        return (i+1) % (buffer.length);
     }
 }
