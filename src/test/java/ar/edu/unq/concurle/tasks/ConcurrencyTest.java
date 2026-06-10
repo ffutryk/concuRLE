@@ -15,22 +15,14 @@ public class ConcurrencyTest {
     @Test
     void deberiaMergearLosResultadosDeLas2EncodeTaskHechasAnteriormente() {
         // Defino una tarea de codificación:
-        EncodeTask leftTask = new EncodeTask("CBA");
+        EncodeTask leftTask = new EncodeTask("CBA", null);
 
         leftTask.run();
 
         // Defino una tarea de codificación:
-        EncodeTask rightTask = new EncodeTask("AAABCC");
+        EncodeTask rightTask = new EncodeTask("AAABCC", leftTask.getResult());
 
         rightTask.run();
-        
-        // Defino la tarea de Mergeo:
-        MergeTask task = new MergeTask(
-                leftTask.getResult(),
-                rightTask.getResult()
-        );
-
-        task.run();
 
         LinkedList<RleToken> esperado = new LinkedList<>();
         esperado.add(new RleToken('C', 1));
@@ -39,28 +31,23 @@ public class ConcurrencyTest {
         esperado.add(new RleToken('B', 1));
         esperado.add(new RleToken('C', 2));
 
-        assertEquals(esperado, task.getResult().await());
+        assertEquals(esperado, rightTask.getResult().await());
     }
 
     @Test
-    void deberiaMergearLosResultadosDeLas2EncodeTaskHechasEnDistintoOrden() {
-        // Defino una tarea de codificación:
-        EncodeTask rightTask = new EncodeTask("AAABCC");
+    void deberiaMergearLosResultadosDeLas2EncodeTaskHechasEnDistintoOrden() throws InterruptedException {
+        EncodeTask leftTask = new EncodeTask("CBA", null);
+        EncodeTask rightTask = new EncodeTask("AAABCC", leftTask.getResult());
 
-        rightTask.run();
+        // Las ejecuto en threads porque si no el await bloquea el test
+        Thread rightThread = new Thread(rightTask::run);
+        Thread leftThread = new Thread(leftTask::run);
 
-        // Defino una tarea de codificación:
-        EncodeTask leftTask = new EncodeTask("CBA");
+        rightThread.start();
+        leftThread.start();
 
-        leftTask.run();
-
-        // Defino la tarea de Mergeo:
-        MergeTask task = new MergeTask(
-                leftTask.getResult(),
-                rightTask.getResult()
-        );
-
-        task.run();
+        rightThread.join();
+        leftThread.join();
 
         LinkedList<RleToken> esperado = new LinkedList<>();
         esperado.add(new RleToken('C', 1));
@@ -69,7 +56,7 @@ public class ConcurrencyTest {
         esperado.add(new RleToken('B', 1));
         esperado.add(new RleToken('C', 2));
 
-        assertEquals(esperado, task.getResult().await());
+        assertEquals(esperado, rightTask.getResult().await());
     }
 
     @Test
@@ -78,26 +65,14 @@ public class ConcurrencyTest {
         ThreadPool    tPool   = new ThreadPool(3, 3, counter);
 
         // Defino una tarea de codificación:
-        EncodeTask rightTask = new EncodeTask("AAABCC");
+        EncodeTask leftTask = new EncodeTask("CBA", null);
+        EncodeTask rightTask = new EncodeTask("AAABCC", leftTask.getResult());
 
-        // Defino una tarea de codificación:
-        EncodeTask leftTask = new EncodeTask("CBA");
-
-        // Defino la tarea de Mergeo:
-        MergeTask task = new MergeTask(
-                leftTask.getResult(),
-                rightTask.getResult()
-        );
-
-        // Lanzo todas las tareas
         tPool.launch(rightTask);
         tPool.launch(leftTask);
-        tPool.launch(task);
 
-        // Lanzo PoisonPill
         tPool.stop();
 
-        // Espero a que termine
         try {
             counter.await();
         } catch (InterruptedException e) {
@@ -111,6 +86,6 @@ public class ConcurrencyTest {
         esperado.add(new RleToken('B', 1));
         esperado.add(new RleToken('C', 2));
 
-        assertEquals(esperado, task.getResult().await());
+        assertEquals(esperado, rightTask.getResult().await());
     }
 }
