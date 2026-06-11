@@ -1,22 +1,19 @@
 package ar.edu.unq.concurle.tasks;
 
-import java.util.Collections;
 import java.util.LinkedList;
-import java.util.Map;
-
-import ar.edu.unq.concurle.concurrency.PromiseTokens;
+import ar.edu.unq.concurle.concurrency.AdministradorLlaves;
 import ar.edu.unq.concurle.models.RleToken;
 import ar.edu.unq.concurle.models.exceptions.DifferentCodepointOnMergeException;
 
 public class Encode extends Task {
     private String texto;
     private int idTexto;
-    private Map<Integer, PromiseTokens<LinkedList<RleToken>>> map;
+    private AdministradorLlaves admin;
 
-    public Encode(String texto, int id, Map<Integer, PromiseTokens<LinkedList<RleToken>>> map){
+    public Encode(String texto, int id, AdministradorLlaves admin){
         this.texto = texto;
         idTexto = id;        //Para ordenar el texto, cada segmento de texto le asigno un id
-        this.map = map;
+        this.admin = admin;
     }
 
     @Override
@@ -26,30 +23,31 @@ public class Encode extends Task {
         LinkedList<RleToken> tokens = tokensPar.firts();
         RleToken ultimoToken = tokensPar.second();
 
-        map.get(idTexto).set(tokens); //Publico mi clave con los tokens pero sin el ultimo caracter.
+        admin.publicarRLeTokens(idTexto, tokens); //Publico mi clave con los tokens pero sin el ultimo caracter. 
 
-        unificarTokens(tokens, ultimoToken);
+        unificarFirstAndLastToken(tokens, ultimoToken);
     }
 
-    private void unificarTokens(LinkedList<RleToken> tokens, RleToken ultimoToken){
+    private void unificarFirstAndLastToken(LinkedList<RleToken> tokens, RleToken ultimoToken){
         /*Proposito: Verifica si ultimoToken puede unificarse con el primer elemento de la sig lista de tokens. 
         Luego lo agrega en tokens y publica su nueva version
             *Si se puede unificar entonces a resultado le quito su primer elemento y publico su nueva version.
             *Si no se puede unificar dejo resultado como esta.
         */
-        Integer ultimoId = Collections.max(map.keySet()); //Consigo
 
-        if(idTexto != ultimoId){
-            LinkedList<RleToken> resultado = map.get(idTexto+1).await();
+        if(admin.haySiguienteId(idTexto)){
+            LinkedList<RleToken> resultado = admin.pedirRLeTokens(idTexto+1);
             try {
-                ultimoToken.mergeWith(resultado.peekLast());
+                if(!resultado.isEmpty()){
+                    ultimoToken.mergeWith(resultado.peekLast());
 
-                resultado.removeFirst();
-                map.get(idTexto+1).set(resultado);
+                    resultado.removeFirst();
+                    admin.publicarRLeTokens(idTexto+1, resultado);
+                }          
             } catch (DifferentCodepointOnMergeException e){}
         }
         tokens.add(ultimoToken);
-        map.get(idTexto).set(tokens);
+        admin.publicarRLeTokens(idTexto, tokens);
     }
 
     private Par<LinkedList<RleToken>, RleToken> interpretarTokens(){

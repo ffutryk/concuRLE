@@ -20,9 +20,10 @@ public class WorkerCounter {
      * @throws IllegalStateException si es llamado cuando no hay Workers activos en el contador.
      */
     synchronized public void done() {
+        count--;
         if (count <= 0) throw new IllegalStateException("No hay Workers trabajando para indicar una finalización.");
-
-        if(--count == 0) this.notifyAll();
+        if(count == 1) notify();
+        if(count == 0) this.notifyAll();
     }
 
     /**
