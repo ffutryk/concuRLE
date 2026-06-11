@@ -8,8 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import ar.edu.unq.concurle.concurrency.PromiseTokens;
 import ar.edu.unq.concurle.models.RleToken;
+import ar.edu.unq.concurle.tasks.merges.EncodeMerge;
 
-class MergeTaskTest {
+class EncodeMergeTest {
 
     @Test
     void deberiaMergearLosResultadosYFusionarlos() {
@@ -25,7 +26,7 @@ class MergeTaskTest {
         leftPromise.set(leftResult);
         rightPromise.set(rightResult);
 
-        MergeTask task = new MergeTask(
+        EncodeMerge task = new EncodeMerge(
                 leftPromise,
                 rightPromise
         );
@@ -52,7 +53,7 @@ class MergeTaskTest {
         leftPromise.set(leftResult);
         rightPromise.set(rightResult);
 
-        MergeTask task = new MergeTask(
+        EncodeMerge task = new EncodeMerge(
                 leftPromise,
                 rightPromise
         );
@@ -84,7 +85,7 @@ class MergeTaskTest {
         leftPromise.set(leftResult);
         rightPromise.set(rightResult);
 
-        MergeTask task = new MergeTask(
+        EncodeMerge task = new EncodeMerge(
                 leftPromise,
                 rightPromise
         );
@@ -116,7 +117,7 @@ class MergeTaskTest {
         leftPromise.set(leftResult);
         rightPromise.set(rightResult);
 
-        MergeTask task = new MergeTask(
+        EncodeMerge task = new EncodeMerge(
                 leftPromise,
                 rightPromise
         );
