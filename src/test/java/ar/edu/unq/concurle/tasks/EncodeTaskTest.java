@@ -13,7 +13,7 @@ class EncodeTaskTest {
 
     @Test
     void deberiaCodificarUnaCadenaVacia() {
-        EncodeTask task = new EncodeTask("", null);
+        EncodeTask task = new EncodeTask("");
 
         task.run();
 
@@ -22,7 +22,7 @@ class EncodeTaskTest {
 
     @Test
     void deberiaCodificarUnaCadenaSinRepeticiones() {
-        EncodeTask task = new EncodeTask("ABC", null);
+        EncodeTask task = new EncodeTask("ABC");
 
         task.run();
 
@@ -36,7 +36,7 @@ class EncodeTaskTest {
 
     @Test
     void deberiaCodificarUnaCadenaConCaracteresRepetidosConsecutivos() {
-        EncodeTask task = new EncodeTask("AAABCC", null);
+        EncodeTask task = new EncodeTask("AAABCC");
 
         task.run();
 
