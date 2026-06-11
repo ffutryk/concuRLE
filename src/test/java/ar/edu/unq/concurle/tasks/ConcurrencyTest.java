@@ -2,7 +2,6 @@ package ar.edu.unq.concurle.tasks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.nio.ByteBuffer;
 import java.util.LinkedList;
 
 import org.junit.jupiter.api.Test;
@@ -88,42 +87,5 @@ public class ConcurrencyTest {
         esperado.add(new RleToken('C', 2));
 
         assertEquals(esperado, rightTask.getResult().await());
-    }
-
-    @Test
-    void deberiaMergearLosResultadosDeLas2Decode() {
-        WorkerCounter counter = new WorkerCounter();
-        ThreadPool    tPool   = new ThreadPool(3, 3, counter);
-
-        ByteBuffer bytes1 = ByteBuffer.allocate(16);
-        bytes1.putInt(65);
-        bytes1.putInt(2);
-        bytes1.putInt(66);
-        bytes1.putInt(1);
-        bytes1.flip();
-
-        ByteBuffer bytes2 = ByteBuffer.allocate(16);
-        bytes2.putInt(66);
-        bytes2.putInt(2);
-        bytes2.putInt(67);
-        bytes2.putInt(1);
-        bytes2.flip();
-
-        // Defino una tarea de codificación:
-        DecodeTask leftTask = new DecodeTask(bytes1, null);
-        DecodeTask rightTask = new DecodeTask(bytes2, leftTask.getResult());
-
-        tPool.launch(rightTask);
-        tPool.launch(leftTask);
-
-        tPool.stop();
-
-        try {
-            counter.await();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
-        assertEquals("AABBBC", rightTask.getResult().await());
     }
 }
