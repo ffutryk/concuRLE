@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import ar.edu.unq.concurle.concurrency.ThreadPool;
 import ar.edu.unq.concurle.concurrency.WorkerCounter;
 import ar.edu.unq.concurle.models.RleToken;
+import ar.edu.unq.concurle.tasks.merges.EncodeMerge;
 
 public class ConcurrencyTest {
 
@@ -26,7 +27,7 @@ public class ConcurrencyTest {
         rightTask.run();
         
         // Defino la tarea de Mergeo:
-        MergeTask task = new MergeTask(
+        EncodeMerge task = new EncodeMerge(
                 leftTask.getResult(),
                 rightTask.getResult()
         );
@@ -56,7 +57,7 @@ public class ConcurrencyTest {
         leftTask.run();
 
         // Defino la tarea de Mergeo:
-        MergeTask task = new MergeTask(
+        EncodeMerge task = new EncodeMerge(
                 leftTask.getResult(),
                 rightTask.getResult()
         );
@@ -85,7 +86,7 @@ public class ConcurrencyTest {
         EncodeTask leftTask = new EncodeTask("CBA");
 
         // Defino la tarea de Mergeo:
-        MergeTask task = new MergeTask(
+        EncodeMerge task = new EncodeMerge(
                 leftTask.getResult(),
                 rightTask.getResult()
         );
