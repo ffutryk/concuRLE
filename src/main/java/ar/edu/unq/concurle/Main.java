@@ -11,16 +11,19 @@ public class Main {
         String output = args[2];
         int workers = Integer.parseInt(args[3]);
         int bufferSize = Integer.parseInt(args[4]);
+        long timePassed = -1;
 
         RleService service = new RleService(workers, bufferSize);
 
         try {
             switch (mode.toLowerCase()) {
-                case "encode" -> service.encode(input, output);
-                case "decode" -> service.decode(input, output);
+                case "encode" -> timePassed = service.encode(input, output);
+                case "decode" -> timePassed = service.decode(input, output);
             }
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         }
+
+        System.out.println("Tiempo: " + timePassed / 1_000_000.0 + "ms");
     }
 }
