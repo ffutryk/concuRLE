@@ -7,6 +7,8 @@ import ar.edu.unq.concurle.tasks.EncodeTask;
 
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -22,7 +24,13 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, List<R
     }
 
     @Override
-    public String read(String filePath) throws IOException {
+    public String read(String filePath) throws IOException, FileNotFoundException {
+        File f = new File(filePath);
+
+        if(!f.exists() || !f.isDirectory()) { 
+            throw new FileNotFoundException();
+        }
+
         return Files.readString(Paths.get(filePath), StandardCharsets.UTF_8);
     }
 
