@@ -31,7 +31,7 @@ public class RleService {
     }
 
     private <I, T extends Task, R> void execute(RleStrategy<I, T, R> strategy, String inputFile, String outputFile)
-            throws IOException, InterruptedException, FileNotFoundException {
+            throws IOException, InterruptedException {
         I inputData = strategy.read(inputFile);
         
         WorkerCounter counter = new WorkerCounter();

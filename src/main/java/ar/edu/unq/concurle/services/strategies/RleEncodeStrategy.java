@@ -24,10 +24,10 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, List<R
     }
 
     @Override
-    public String read(String filePath) throws IOException, FileNotFoundException {
+    public String read(String filePath) throws IOException {
         File f = new File(filePath);
 
-        if(!f.exists() || !f.isDirectory()) { 
+        if(!f.exists() || f.isDirectory()) { 
             throw new FileNotFoundException();
         }
 
