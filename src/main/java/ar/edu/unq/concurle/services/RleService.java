@@ -19,13 +19,13 @@ public class RleService {
         this.amountWorkers = amountWorkers;
     }
 
-    public void encode(String inputFile, String outputFile)
+    public long encode(String inputFile, String outputFile)
             throws IOException, InterruptedException {
         RleEncodeStrategy strategy = new RleEncodeStrategy(this.amountWorkers);
-        execute(strategy, inputFile, outputFile);
+        return execute(strategy, inputFile, outputFile);
     }
 
-    public void decode(String inputFile, String outputFile)
+    public long decode(String inputFile, String outputFile)
             throws IOException, InterruptedException {
             RleDecodeStrategy strategy = new RleDecodeStrategy(this.amountWorkers);
             execute(strategy, inputFile, outputFile);
@@ -52,7 +52,7 @@ public class RleService {
         R result = strategy.extractResults(tasks);
         strategy.write(outputFile, result);
 
-        long elapsed = System.nanoTime() - start;
-        System.out.println("Tiempo: " + elapsed / 1_000_000.0 + "ms");
+        long elapsed = System.nanoTime() - start; //System.out.println("Tiempo: " + elapsed / 1_000_000.0 + "ms");
+        return elapsed;
     }
 }
