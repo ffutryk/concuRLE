@@ -1,0 +1,88 @@
+package ar.edu.unq.concurle.services.strategies;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.LinkedList;
+import java.util.List;
+
+import ar.edu.unq.concurle.concurrency.interfaces.FutureString;
+import ar.edu.unq.concurle.services.interfaces.RleStrategy;
+import ar.edu.unq.concurle.tasks.DecodeTask;
+
+public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String> {
+    private final int amountWorkers;
+
+    public RleDecodeStrategy(int amountWorkers) {
+        this.amountWorkers = amountWorkers;
+    }
+
+    @Override
+    public byte[] read(String filePath) throws IOException {
+        /*Proposito: Lee todo el archivo y lo transforma en bytes. 
+                    con Paths.get(...) convierte la ruta en un path */
+        File f = new File(filePath);
+
+        if(!f.exists() || f.isDirectory()) { 
+            throw new FileNotFoundException();
+        }
+        return Files.readAllBytes(Paths.get(filePath));
+    }
+    
+
+    @Override
+    public List<DecodeTask> createTasks(byte[] inputData) {
+       if (inputData == null || inputData.length == 0) return new LinkedList<>();
+        //Divido el tamaño del archivo en 8, eso me da la cantidad de bloques. Un bloque son 8 bytes, donde esta la representacion:
+        //   * primeros 4 bytes => caracter en codificacion RLE
+        //   * segundos 4 bytes => cant consecutiva que aparece el caracter, tambien en codificacion RLE
+        int cantBloques = inputData.length / 8;   
+        int cantParaWorkers = cantBloques / amountWorkers;
+        int resto = cantBloques % amountWorkers; //En caso que la division no es cero, debo repartir el resto entre workers
+        
+        ByteBuffer buffer = ByteBuffer.wrap(inputData);
+        List<DecodeTask> tasks = new LinkedList<>();
+        FutureString lastLeft = null;
+
+        for (int w = 0; w < amountWorkers; w++) {
+
+            int bloquesWorker = cantParaWorkers + (w < resto ? 1 : 0);
+            ByteBuffer combined = ByteBuffer.allocate(bloquesWorker * 8);
+
+            for (int b = 0; b < bloquesWorker; b++) {
+                combined.putInt(buffer.getInt());         //putInt toma de 4 bytes, por eso hago 2
+                combined.putInt(buffer.getInt());
+            }
+            //flip() sirve para colocar la posicion devuelta en 0. Sin esto la posicion es el limite del bytebuffer que se fue 
+            // moviendo a medida que lo escribi con putInt()
+            combined.flip(); 
+            DecodeTask task = new DecodeTask(combined, lastLeft);
+            tasks.add(task);
+
+            lastLeft = task.getResult();
+        }
+
+        return tasks;
+    }
+
+    @Override
+    public String extractResults(List<DecodeTask> tasks) {
+        if (tasks.isEmpty()) {
+            return "";
+        }
+
+        return tasks.getLast().getResult().await();
+    }
+
+    @Override
+    public void write(String filePath, String result) throws IOException {
+        /*Proposito: Escribe el texto resultante en un archivo utilizando
+                    codificación UTF-8. Si el archivo existe, se sobrescribe.*/
+        Files.writeString(Paths.get(filePath), result, StandardCharsets.UTF_8);
+    }
+    
+}
