@@ -28,10 +28,10 @@ public class RleService {
     public long decode(String inputFile, String outputFile)
             throws IOException, InterruptedException {
             RleDecodeStrategy strategy = new RleDecodeStrategy(this.amountWorkers);
-            execute(strategy, inputFile, outputFile);
+            return execute(strategy, inputFile, outputFile);
     }
 
-    private <I, T extends Task, R> void execute(RleStrategy<I, T, R> strategy, String inputFile, String outputFile)
+    private <I, T extends Task, R> long execute(RleStrategy<I, T, R> strategy, String inputFile, String outputFile)
             throws IOException, InterruptedException {
         I inputData = strategy.read(inputFile);
         
