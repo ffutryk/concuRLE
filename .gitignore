@@ -40,3 +40,7 @@ build
 
 # Ignore Kotlin plugin data
 .kotlin
+
+# Ignore files i main dir
+*.txt
+*.bin

@@ -7,7 +7,6 @@ import ar.edu.unq.concurle.services.strategies.RleDecodeStrategy;
 import ar.edu.unq.concurle.services.strategies.RleEncodeStrategy;
 import ar.edu.unq.concurle.tasks.Task;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
 
