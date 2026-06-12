@@ -6,6 +6,7 @@ import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.services.strategies.RleEncodeStrategy;
 import ar.edu.unq.concurle.tasks.Task;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
 
@@ -30,13 +31,13 @@ public class RleService {
     }
 
     private <I, T extends Task, R> void execute(RleStrategy<I, T, R> strategy, String inputFile, String outputFile)
-            throws IOException, InterruptedException {
+            throws IOException, InterruptedException, FileNotFoundException {
+        I inputData = strategy.read(inputFile);
+        
         WorkerCounter counter = new WorkerCounter();
         ThreadPool pool = new ThreadPool(bufferSize, amountWorkers, counter);
 
         long start = System.nanoTime();
-
-        I inputData = strategy.read(inputFile);
 
         List<T> tasks = strategy.createTasks(inputData);
 
