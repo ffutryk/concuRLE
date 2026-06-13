@@ -28,7 +28,7 @@ public class BenchmarkStrategy implements RleStrategy<List<Path>, BenchmarkTask,
         }
     }
 
-    private List<BenchmarkTask> createTaskForFile(String mode, String path, long fileSize) {
+    private List<BenchmarkTask> createTaskForFile(String mode, String path) {
         LinkedList<BenchmarkTask> res = new LinkedList<BenchmarkTask>();
         
         for(int i = 16; i >= 1; i = i/2) {
@@ -36,20 +36,15 @@ public class BenchmarkStrategy implements RleStrategy<List<Path>, BenchmarkTask,
                 continue; // Por algun motivo no pide 2 workers
             }
 
-            int buffer = 1;
             String tempExt = "";
 
             if (mode == "encode") {
-                buffer = (int) Math.max(1, fileSize / i);
                 tempExt = ".bin";
             } else if (mode == "decode") {
-                buffer = (int) Math.max(1, fileSize / (8 * 16));
                 tempExt = ".txt";
             }
 
-            buffer *= 2; // Por si las dudas te doy el doble del buffer que deberías usar
-
-            res.add(new BenchmarkTask(mode, path, "temp"+tempExt, i, buffer));
+            res.add(new BenchmarkTask(mode, path, "temp"+tempExt, i, 128));
         }
 
         return res;
@@ -73,10 +68,10 @@ public class BenchmarkStrategy implements RleStrategy<List<Path>, BenchmarkTask,
             if(file.exists() && !file.isDirectory()) {
                 switch (getFileExtension(file)) {
                     case "txt":
-                        tasks.addAll(createTaskForFile("encode", file.getPath(), file.length()));
+                        tasks.addAll(createTaskForFile("encode", file.getPath()));
                         break;
                     case "bin":
-                        tasks.addAll(createTaskForFile("decode", file.getPath(),  file.length()));
+                        tasks.addAll(createTaskForFile("decode", file.getPath()));
                         break;
                     default:
                         break;
