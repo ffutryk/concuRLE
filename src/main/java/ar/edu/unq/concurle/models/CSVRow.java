@@ -8,7 +8,7 @@ import ar.edu.unq.concurle.models.exceptions.UnexpectedPathReceived;
 
 public record CSVRow(String path, String mode, long time, int threads) {
     public void write(CSVWriter out) throws IOException {
-        int pos = path.indexOf("input/");
+        int pos = path.indexOf("input");
 
         if (pos == -1) {
             throw new UnexpectedPathReceived(path);
@@ -16,7 +16,7 @@ public record CSVRow(String path, String mode, long time, int threads) {
 
         String result = path.substring(pos + "input".length());
 
-        String[] row = { result, mode, (time / 1_000_000.0 + "ms"), (threads + "")};
+        String[] row = { result, mode, (time / 1_000_000.0) + "", (threads + "")};
         out.writeNext(row);
     }
 }
