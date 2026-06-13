@@ -40,3 +40,8 @@ build
 
 # Ignore Kotlin plugin data
 .kotlin
+
+/*.txt
+/*.bin
+output.csv
+.vscode
