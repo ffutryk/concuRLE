@@ -41,6 +41,10 @@ build
 # Ignore Kotlin plugin data
 .kotlin
 
-# Ignore files i main dir
-*.txt
-*.bin
+# Ignore files i/o
+/*.txt
+/*.bin
+output.csv
+
+# Ignore vscode folder
+.vscode
