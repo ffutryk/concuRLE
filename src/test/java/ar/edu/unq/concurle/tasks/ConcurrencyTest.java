@@ -122,8 +122,8 @@ public class ConcurrencyTest {
         bytes2.flip();
 
         // Defino una tarea de codificación:
-        DecodeTask leftTask = new DecodeTask(bytes1, null);
-        DecodeTask rightTask = new DecodeTask(bytes2, leftTask.getResult());
+        DecodeTask leftTask = new DecodeTask(bytes1);
+        DecodeTask rightTask = new DecodeTask(bytes2);
 
         tPool.launch(rightTask);
         tPool.launch(leftTask);
@@ -136,6 +136,6 @@ public class ConcurrencyTest {
             e.printStackTrace();
         }
 
-        assertEquals("AABBBC", rightTask.getResult().await());
+        assertEquals("AABBBC", leftTask.getResults() + rightTask.getResults());
     }
 }

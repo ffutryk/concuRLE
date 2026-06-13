@@ -12,11 +12,11 @@ public class DecodeTaskTest {
     void deberiaDecodificarUnBufferVacio() {
         ByteBuffer bytes = ByteBuffer.allocate(0);
 
-        DecodeTask task = new DecodeTask(bytes,null);
+        DecodeTask task = new DecodeTask(bytes);
 
         task.run();
 
-        assertEquals("", task.getResult().await());
+        assertEquals("", task.getResults());
     }
 
     @Test
@@ -26,11 +26,11 @@ public class DecodeTaskTest {
         bytes.putInt(1);
         bytes.flip();
 
-        DecodeTask task = new DecodeTask(bytes,null);
+        DecodeTask task = new DecodeTask(bytes);
 
         task.run();
 
-        assertEquals("A", task.getResult().await());
+        assertEquals("A", task.getResults());
     }
 
     @Test
@@ -44,10 +44,10 @@ public class DecodeTaskTest {
         bytes.putInt(1);
         bytes.flip();
 
-        DecodeTask task = new DecodeTask(bytes,null);
+        DecodeTask task = new DecodeTask(bytes);
 
         task.run();
 
-        assertEquals("AAABBC", task.getResult().await());
+        assertEquals("AAABBC", task.getResults());
     }
 }
