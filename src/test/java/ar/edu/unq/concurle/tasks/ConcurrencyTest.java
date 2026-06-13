@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.nio.ByteBuffer;
 import java.util.LinkedList;
 
+import ar.edu.unq.concurle.concurrency.RleTokenBuffer;
 import org.junit.jupiter.api.Test;
 
 import ar.edu.unq.concurle.concurrency.ThreadPool;
@@ -15,13 +16,13 @@ public class ConcurrencyTest {
 
     @Test
     void deberiaMergearLosResultadosDeLas2EncodeTaskHechasAnteriormente() {
-        // Defino una tarea de codificación:
-        EncodeTask leftTask = new EncodeTask("CBA", null);
+        RleTokenBuffer shared = new RleTokenBuffer();
+        EncodeTask leftTask = new EncodeTask("CBA", null, shared);
 
         leftTask.run();
 
         // Defino una tarea de codificación:
-        EncodeTask rightTask = new EncodeTask("AAABCC", leftTask.getResult());
+        EncodeTask rightTask = new EncodeTask("AAABCC", shared, null);
 
         rightTask.run();
 
@@ -32,13 +33,17 @@ public class ConcurrencyTest {
         esperado.add(new RleToken('B', 1));
         esperado.add(new RleToken('C', 2));
 
-        assertEquals(esperado, rightTask.getResult().await());
+        LinkedList<RleToken> resultado = leftTask.getResults();
+        resultado.addAll(rightTask.getResults());
+
+        assertEquals(esperado, resultado);
     }
 
     @Test
     void deberiaMergearLosResultadosDeLas2EncodeTaskHechasEnDistintoOrden() throws InterruptedException {
-        EncodeTask leftTask = new EncodeTask("CBA", null);
-        EncodeTask rightTask = new EncodeTask("AAABCC", leftTask.getResult());
+        RleTokenBuffer shared = new RleTokenBuffer();
+        EncodeTask leftTask = new EncodeTask("CBA", null, shared);
+        EncodeTask rightTask = new EncodeTask("AAABCC", shared, null);
 
         // Las ejecuto en threads porque si no el await bloquea el test
         Thread rightThread = new Thread(rightTask::run);
@@ -57,7 +62,10 @@ public class ConcurrencyTest {
         esperado.add(new RleToken('B', 1));
         esperado.add(new RleToken('C', 2));
 
-        assertEquals(esperado, rightTask.getResult().await());
+        LinkedList<RleToken> resultado = leftTask.getResults();
+        resultado.addAll(rightTask.getResults());
+
+        assertEquals(esperado, resultado);
     }
 
     @Test
@@ -66,8 +74,9 @@ public class ConcurrencyTest {
         ThreadPool    tPool   = new ThreadPool(3, 3, counter);
 
         // Defino una tarea de codificación:
-        EncodeTask leftTask = new EncodeTask("CBA", null);
-        EncodeTask rightTask = new EncodeTask("AAABCC", leftTask.getResult());
+        RleTokenBuffer shared = new RleTokenBuffer();
+        EncodeTask leftTask = new EncodeTask("CBA", null, shared);
+        EncodeTask rightTask = new EncodeTask("AAABCC", shared, null);
 
         tPool.launch(rightTask);
         tPool.launch(leftTask);
@@ -87,7 +96,10 @@ public class ConcurrencyTest {
         esperado.add(new RleToken('B', 1));
         esperado.add(new RleToken('C', 2));
 
-        assertEquals(esperado, rightTask.getResult().await());
+        LinkedList<RleToken> resultado = leftTask.getResults();
+        resultado.addAll(rightTask.getResults());
+
+        assertEquals(esperado, resultado);
     }
 
     @Test
