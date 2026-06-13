@@ -2,54 +2,33 @@ package ar.edu.unq.concurle.tasks;
 
 import java.nio.ByteBuffer;
 
-import ar.edu.unq.concurle.concurrency.PromiseString;
-import ar.edu.unq.concurle.concurrency.interfaces.FutureString;
 import ar.edu.unq.concurle.models.RleToken;
+import lombok.Getter;
 
 public class DecodeTask extends Task {
-    private final ByteBuffer    segment;
-    private final FutureString  leftResult;
-    private final PromiseString result = new PromiseString();
+    @Getter
+    private final ByteBuffer segment;
+
+    @Getter
+    String results;
 
     /**
      * Crea una tarea encargada en decodificar un segmento de bytes
      * y convertirlo en una cadena de texto.
      *
      * @param segment contenedor con los bytes a decodificar
-     * @param leftResult resultado futuro de la decodificación anterior
     */
-    public DecodeTask(ByteBuffer segment, FutureString leftResult) {
+    public DecodeTask(ByteBuffer segment) {
         this.segment = segment;
-        this.leftResult = leftResult;
     }
 
-
-
     /**
-     * Decodifica el segmento asignado y, si existe un resultado previo,
-     * espera su finalización para concatenarlo con la decodificación actual.
-     * Finalmente almacena el resultado combinado en la promesa asociada.
+     * Decodifica el segmento asignado
      */
     @Override
     public void run() {
-        String myTokens = decode(this.segment);
-
-        if (this.leftResult != null) {
-            String leftString = leftResult.await();
-            myTokens = leftString.concat(myTokens);
-        }
-
-        this.result.set(myTokens);
+        this.results = decode(this.segment);
     }
-
-    /**
-     * Devuelve el resultado futuro asociado a esta tarea.
-     * @return FutureString que contendrá la cadena resultante de la decodificación.
-     */
-    public FutureString getResult() {
-        return this.result;
-    }
-
 
     /**
      * Decodifica los tokens RLE contenidos en el segmento recibido
