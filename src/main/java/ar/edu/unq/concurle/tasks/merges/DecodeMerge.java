@@ -18,4 +18,9 @@ public class DecodeMerge extends MergeTask<String> {
         String merged = leftResult.concat(rightResult);
         return merged;
     }
+
+    @Override
+    public FutureString getResult() {
+        return (FutureString) result;
+    }
 }

@@ -37,7 +37,5 @@ public abstract class MergeTask<T> extends Task {
         this.result.set(merged);
     }
 
-    public Future<T> getResult() {
-        return result;
-    }
+    public abstract Future<T> getResult();
 }

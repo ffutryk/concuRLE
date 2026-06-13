@@ -4,6 +4,7 @@ import ar.edu.unq.concurle.concurrency.interfaces.FutureTokens;
 import ar.edu.unq.concurle.models.RleToken;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.tasks.EncodeTask;
+import ar.edu.unq.concurle.tasks.merges.EncodeMerge;
 
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
@@ -14,8 +15,9 @@ import java.nio.file.Paths;
 import java.util.LinkedList;
 import java.util.List;
 
-public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, List<RleToken>> {
+public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, EncodeMerge, List<RleToken>> {
     private final int amountWorkers;
+    private List<EncodeMerge> merges = new LinkedList<EncodeMerge>();
 
     public RleEncodeStrategy(int amountWorkers) {
         this.amountWorkers = amountWorkers;
@@ -33,17 +35,24 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, List<R
         int segmentSize = Math.max(1, input.length() / this.amountWorkers);
 
         List<EncodeTask> tasks = new LinkedList<>();
+        FutureTokens temp = null;
         int totalLength = input.length();
-        FutureTokens lastLeft = null;
 
         for (int i = 0; i < totalLength; i += segmentSize) {
             int end = Math.min(i + segmentSize, totalLength);
             String segment = input.substring(i, end);
 
-            EncodeTask task = new EncodeTask(segment, lastLeft);
+            EncodeTask task = new EncodeTask(segment);
             tasks.add(task);
 
-            lastLeft = task.getResult();
+            if (i == 0) {
+                temp = task.getResult();
+            }
+            else {
+                EncodeMerge mergeTask = new EncodeMerge(temp, task.getResult());
+                merges.add(mergeTask);
+                temp = mergeTask.getResult();
+            } 
         }
 
         return tasks;
@@ -68,5 +77,10 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, List<R
 
         for (RleToken token : result) token.write(out);
         out.close();
+    }
+
+    @Override
+    public List<EncodeMerge> getTasks(String inputData) {
+        return merges;
     }
 }

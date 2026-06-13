@@ -18,6 +18,9 @@ public class EncodeMerge extends MergeTask<List<RleToken>> {
         List<RleToken> leftResult  = leftPromise.await();
         List<RleToken> rightResult = rightPromise.await();
         
+        if(leftResult.isEmpty()) return rightResult;
+        if(rightResult.isEmpty()) return leftResult;
+
         RleToken mergable = leftResult.removeLast();
 
         if (mergable.canMergeWith(rightResult.getFirst())) {
@@ -31,6 +34,11 @@ public class EncodeMerge extends MergeTask<List<RleToken>> {
         }
 
         return leftResult;
+    }
+
+    @Override
+    public FutureTokens getResult() {
+        return (FutureTokens) result;
     }
     
 }

@@ -1,6 +1,6 @@
 package ar.edu.unq.concurle.tasks;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 
 import ar.edu.unq.concurle.concurrency.PromiseTokens;
 import ar.edu.unq.concurle.concurrency.interfaces.FutureTokens;
@@ -17,7 +17,7 @@ public class EncodeTask extends Task {
 
     @Override
     public void run() {
-        LinkedList<RleToken> tokens = encode(this.segment);
+        ArrayList<RleToken> tokens = encode(this.segment);
         this.result.set(tokens);
     }
     
@@ -25,15 +25,15 @@ public class EncodeTask extends Task {
         return result;
     }
 
-    private LinkedList<RleToken> encode(String segment) {
-        LinkedList<RleToken> tokens = new LinkedList<RleToken>();
+    private ArrayList<RleToken> encode(String segment) {
+        ArrayList<RleToken> tokens = new ArrayList<RleToken>();
 
         segment.codePoints().forEach(cp -> processSegmentCodepoint(cp, tokens));
 
         return tokens;
     }
 
-    private void processSegmentCodepoint(int codePoint, LinkedList<RleToken> tokens) {
+    private void processSegmentCodepoint(int codePoint, ArrayList<RleToken> tokens) {
         if (!tokens.isEmpty() && tokens.getLast().codePoint() == codePoint) {
             RleToken last = tokens.removeLast();
             tokens.add(new RleToken(codePoint, last.count() + 1));

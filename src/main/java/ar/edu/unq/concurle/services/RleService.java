@@ -5,6 +5,7 @@ import ar.edu.unq.concurle.concurrency.WorkerCounter;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.services.strategies.RleEncodeStrategy;
 import ar.edu.unq.concurle.tasks.Task;
+import ar.edu.unq.concurle.tasks.merges.MergeTask;
 
 import java.io.IOException;
 import java.util.List;
@@ -29,7 +30,7 @@ public class RleService {
 
     }
 
-    private <I, T extends Task, R> void execute(RleStrategy<I, T, R> strategy, String inputFile, String outputFile)
+    private <I, T extends Task, TM extends MergeTask<R>, R> void execute(RleStrategy<I, T, TM, R> strategy, String inputFile, String outputFile)
             throws IOException, InterruptedException {
         WorkerCounter counter = new WorkerCounter();
         ThreadPool pool = new ThreadPool(bufferSize, amountWorkers, counter);
@@ -39,9 +40,14 @@ public class RleService {
         I inputData = strategy.read(inputFile);
 
         List<T> tasks = strategy.createTasks(inputData);
+        List<TM> tasks2 = strategy.getTasks(inputData);
 
         for (T task : tasks) {
             pool.launch(task);
+        }
+
+        for (TM mergeTask : tasks2) {
+            pool.launch(mergeTask);
         }
 
         pool.stop();
