@@ -3,6 +3,7 @@ package ar.edu.unq.concurle.services;
 import ar.edu.unq.concurle.concurrency.ThreadPool;
 import ar.edu.unq.concurle.concurrency.WorkerCounter;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
+import ar.edu.unq.concurle.services.strategies.BenchmarkStrategy;
 import ar.edu.unq.concurle.services.strategies.RleDecodeStrategy;
 import ar.edu.unq.concurle.services.strategies.RleEncodeStrategy;
 import ar.edu.unq.concurle.tasks.Task;
@@ -27,8 +28,14 @@ public class RleService {
 
     public long decode(String inputFile, String outputFile)
             throws IOException, InterruptedException {
-            RleDecodeStrategy strategy = new RleDecodeStrategy(this.amountWorkers);
-            return execute(strategy, inputFile, outputFile);
+        RleDecodeStrategy strategy = new RleDecodeStrategy(this.amountWorkers);
+        return execute(strategy, inputFile, outputFile);
+    }
+
+    public long record(String inputFile, String outputFile) 
+            throws IOException, InterruptedException {
+        BenchmarkStrategy strategy = new BenchmarkStrategy();
+        return execute(strategy, inputFile, outputFile);
     }
 
     private <I, T extends Task, R> long execute(RleStrategy<I, T, R> strategy, String inputFile, String outputFile)
