@@ -11,6 +11,8 @@ repositories {
 }
 
 dependencies {
+    implementation 'com.opencsv:opencsv:5.8'
+
     testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
@@ -32,4 +34,12 @@ java {
 
 application {
     mainClass = 'ar.edu.unq.concurle.Main'
+}
+
+tasks.register('runBenchmark', JavaExec) {
+    group = 'application'
+    description = 'Runs Benchmark Runner'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'ar.edu.unq.concurle.BenchmarkRunner'
 }
