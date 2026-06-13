@@ -1,58 +1,57 @@
 package ar.edu.unq.concurle.tasks;
 
 import java.util.LinkedList;
-import java.util.List;
 
-import ar.edu.unq.concurle.concurrency.PromiseTokens;
-import ar.edu.unq.concurle.concurrency.interfaces.FutureTokens;
+import ar.edu.unq.concurle.concurrency.RleTokenBuffer;
 import ar.edu.unq.concurle.models.RleToken;
+import lombok.Getter;
 
 public class EncodeTask extends Task {
+    private final RleTokenBuffer leftBorder;
+    private final RleTokenBuffer rightBorder;
+
+    @Getter
     private final String segment;
-    private final FutureTokens leftResult;
-    private final PromiseTokens result = new PromiseTokens();
+
+    @Getter
+    LinkedList<RleToken> results;
 
     /**
      * Crea una tarea encargada en codificar un segmento de texto
      * utilizando el algoritmo RLE.
      *
      * @param segment segmento de texto a codificar
-     * @param leftResult resultado futuro de la codificación anterior
+     * @param leftBorder {@link RleTokenBuffer} compartido con la task que se encarga de codificar el segmento a la izquierda
+     * @param rightBorder {@link RleTokenBuffer} compartido con la task que se encarga de codificar el segmento a la derecha
      */
-    public EncodeTask(String segment, FutureTokens leftResult) {
+    public EncodeTask(String segment, RleTokenBuffer leftBorder, RleTokenBuffer rightBorder) {
         this.segment = segment;
-        this.leftResult = leftResult;
+        this.leftBorder = leftBorder;
+        this.rightBorder = rightBorder;
     }
-
 
     /**
      * Codifica el segmento de texto asignado utilizando RLE.
-     * Si existe una codificación previa, espera su finalización y
-     * combina ambos resultados. Finalmente almacena la lista de
-     * tokens generada en la promesa asociada.
+     * Si existe un segmento a la izquierda, obtiene el token
+     * compartido a través del buffer y lo fusiona con el primer
+     * token local cuando corresponde.
+     * Si existe un segmento a la derecha, publica el último token
+     * local para permitir un merge.
      */
     @Override
     public void run() {
-        LinkedList<RleToken> myTokens = encode(this.segment);
+        try {
+            LinkedList<RleToken> tokens = encode(this.segment);
 
-        if (this.leftResult != null) {
-            List<RleToken> leftTokens = this.leftResult.await();
-            myTokens = merge(leftTokens, myTokens);
+            if(this.leftBorder != null) mergeLeft(tokens);
+            if(this.rightBorder != null) publishLastToRight(tokens);
+
+            this.results = tokens;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Algo malió sal", e);
         }
-
-        this.result.set(myTokens);
     }
-
-
-    /**
-     * Devuelve el resultado futuro asociado a esta tarea.
-     *
-     * @return FutureTokens que contendrá los tokens generados por la codificación
-     */
-    public FutureTokens getResult() {
-        return this.result;
-    }
-
 
     /**
      * Codifica el string recibido utilizando el algoritmo RLE.
@@ -68,7 +67,6 @@ public class EncodeTask extends Task {
 
         return tokens;
     }
-
 
     /** 
      * Dado un codePoint y una lista de tokens RLE, procesa el codePoint y actualiza la lista.
@@ -87,34 +85,45 @@ public class EncodeTask extends Task {
         }
     }
 
-
     /**
-     * Combina dos listas de tokens RLE en una única lista.
-     * Si el último token de la lista izquierda y el primero de la derecha representan el 
-     * mismo punto de código, ambos se fusionan en un único token antes de unir las listas.
+     * Mergea el token recibido desde el buffer izquierdo con el
+     * primer token de la lista cuando representan el mismo carácter.
+     * En caso contrario, inserta ambos tokens respetando el orden.
+     * </p>
+     * IMPORTANTE: Este metodo muta la lista original
      *
-     * @param left tokens correspondientes a la lista izquierdo
-     * @param right tokens correspondientes a la lista derecho
-     * @return lista resultante de la combinación de ambos conjuntos de tokens
+     * @param current tokens del segmento actual
+     * @throws InterruptedException si la espera sobre el buffer es interrumpida
      */
-    private LinkedList<RleToken> merge(List<RleToken> left, LinkedList<RleToken> right) {
-        if (left.isEmpty()) return right;
-        if (right.isEmpty()) return new LinkedList<>(left);
+    private void mergeLeft(LinkedList<RleToken> current) throws InterruptedException {
+        RleToken fromLeft = this.leftBorder.consumir();
 
-        RleToken lastLeft = left.removeLast();
-        RleToken firstRight = right.removeFirst();
-
-        if (lastLeft.canMergeWith(firstRight)) {
-            RleToken merged = lastLeft.mergeWith(firstRight);
-            right.addFirst(merged);
-        } else {
-            right.addFirst(firstRight);
-            right.addFirst(lastLeft);
+        if (current.isEmpty()) {
+            current.add(fromLeft);
+            return;
         }
 
-        LinkedList<RleToken> combined = new LinkedList<>(left);
-        combined.addAll(right);
+        RleToken thisLeft = current.removeFirst();
 
-        return combined;
+        if(thisLeft.canMergeWith(fromLeft)) {
+            RleToken newToken = thisLeft.mergeWith(fromLeft);
+            current.addFirst(newToken);
+        } else {
+            current.addFirst(thisLeft);
+            current.addFirst(fromLeft);
+        }
+    }
+
+    /**
+     * Elimina el último token de la lista y lo publica en el buffer
+     * compartido con el segmento derecho.
+     *
+     * @param current tokens del segmento actual
+     */
+    private void publishLastToRight(LinkedList<RleToken> current) {
+        if(current.isEmpty()) return;
+
+        RleToken last = current.removeLast();
+        this.rightBorder.producir(last);
     }
 }

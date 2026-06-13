@@ -1,6 +1,6 @@
 package ar.edu.unq.concurle.services.strategies;
 
-import ar.edu.unq.concurle.concurrency.interfaces.FutureTokens;
+import ar.edu.unq.concurle.concurrency.RleTokenBuffer;
 import ar.edu.unq.concurle.models.RleToken;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.tasks.EncodeTask;
@@ -58,25 +58,25 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, List<R
      */
     @Override
     public List<EncodeTask> createTasks(String input) {
-        // Nota: El tamaño de cada segmento se calcula en función de la cantidad de workers configurados. 
+        // Nota: El tamaño de cada segmento se calcula en función de la cantidad de workers configurados.
         if (input == null || input.isEmpty()) return new LinkedList<>();
 
         int segmentSize = Math.max(1, input.length() / this.amountWorkers);
 
         List<EncodeTask> tasks = new LinkedList<>();
         int totalLength = input.length();
-        FutureTokens lastLeft = null;
+        RleTokenBuffer left = null;
 
         for (int i = 0; i < totalLength; i += segmentSize) {
-            /*Obs: Las tareas generadas se enlazan mediante FutureTokens para permitir la reconstrucción 
-            ordenada del texto codificado.*/
             int end = Math.min(i + segmentSize, totalLength);
             String segment = input.substring(i, end);
 
-            EncodeTask task = new EncodeTask(segment, lastLeft);
+            RleTokenBuffer right = (end < totalLength) ? new RleTokenBuffer() : null;
+
+            EncodeTask task = new EncodeTask(segment, left, right);
             tasks.add(task);
 
-            lastLeft = task.getResult();
+            left = right;
         }
 
         return tasks;
@@ -91,15 +91,10 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, List<R
      */
     @Override
     public List<RleToken> extractResults(List<EncodeTask> tasks) {
-        /*Obs: El texto reconstruido se recupera desde el FutureTokens asociado a la última tarea, el cual 
-            contiene el resultado completo de la decodificación una vez que todas las tareas han finalizado.*/
-        if (tasks.isEmpty()) {
-            return List.of();
-        }
-
-        return tasks.getLast().getResult().await();
+        return tasks.stream()
+                .flatMap(task -> task.getResults().stream())
+                .toList();
     }
-
 
     /**
      * Escribe la secuencia de tokens RLE en un archivo binario.
