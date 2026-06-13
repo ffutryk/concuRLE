@@ -9,8 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import ar.edu.unq.concurle.concurrency.interfaces.FutureString;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.tasks.DecodeTask;
 
@@ -72,11 +72,8 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String
         
         ByteBuffer buffer = ByteBuffer.wrap(inputData);
         List<DecodeTask> tasks = new LinkedList<>();
-        FutureString lastLeft = null;
 
         for (int w = 0; w < amountWorkers; w++) {
-            /*Obs: Las tareas generadas se enlazan mediante FutureString para permitir la reconstrucción 
-            ordenada del texto decodificado.*/
             int bloquesWorker = cantParaWorkers + (w < resto ? 1 : 0);
             ByteBuffer combined = ByteBuffer.allocate(bloquesWorker * 8);
 
@@ -87,10 +84,8 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String
             /*Nota: flip() sirve para colocar la posicion devuelta en 0. Sin esto la posicion es el limite del 
             bytebuffer que se fue moviendo a medida que lo escribi con putInt()*/
             combined.flip(); 
-            DecodeTask task = new DecodeTask(combined, lastLeft);
+            DecodeTask task = new DecodeTask(combined);
             tasks.add(task);
-
-            lastLeft = task.getResult();
         }
 
         return tasks;
@@ -106,15 +101,10 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String
      */
     @Override
     public String extractResults(List<DecodeTask> tasks) {
-        /*Obs: El texto reconstruido se recupera desde el FutureString asociado a la última tarea, el cual 
-            contiene el resultado completo de la decodificación una vez que todas las tareas han finalizado.*/
-        if (tasks.isEmpty()) {
-            return "";
-        }
-
-        return tasks.getLast().getResult().await();
+        return tasks.stream()
+                .map(DecodeTask::getResults)
+                .collect(Collectors.joining());
     }
-
 
     /**
      * Escribe el texto decodificado en un archivo utilizando codificación UTF-8.
