@@ -3,6 +3,8 @@ package ar.edu.unq.concurle;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 import com.opencsv.CSVWriter;
 
@@ -23,9 +25,12 @@ public class BenchmarkRunner {
             for (String p : paths) {
                 timePassed = service.record(p, "output.csv");
             }
+
+            Files.deleteIfExists(Paths.get("temp.txt"));
+            Files.deleteIfExists(Paths.get("temp.bin"));
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
-        }
+        }        
 
         System.out.println("Tiempo: " + timePassed / 1_000_000.0 + "ms");
     }
