@@ -18,6 +18,8 @@ import java.util.List;
 
 public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, EncodeMerge, List<RleToken>> {
     private final int amountWorkers;
+    private List<EncodeMerge> merges = new ArrayList<EncodeMerge>();
+    private FutureTokens      temp   = null;
 
     public RleEncodeStrategy(int amountWorkers) {
         this.amountWorkers = amountWorkers;
@@ -36,9 +38,6 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, Encode
 
         List<EncodeTask> tasks = new ArrayList<EncodeTask>();
         int totalLength = input.length();
-        
-        List<EncodeMerge> merges = new ArrayList<EncodeMerge>();
-        FutureTokens temp = null;
 
         for (int i = 0; i < totalLength; i += segmentSize) {
             int end = Math.min(i + segmentSize, totalLength);
@@ -47,17 +46,21 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, Encode
             EncodeTask task = new EncodeTask(segment);
             tasks.add(task);
 
-            if (i == 0) {
-                temp = task.getResult();
-            }
-            else {
-                EncodeMerge mergeTask = new EncodeMerge(temp, task.getResult());
-                merges.add(mergeTask);
-                temp = mergeTask.getResult();
-            } 
+            addToMerge(i, task);
         }
 
         return new Pair<List<EncodeTask>, List<EncodeMerge>>(tasks, merges);
+    }
+
+    private void addToMerge(int index, EncodeTask task) {
+        if (index == 0) {
+            temp = task.getResult();
+        }
+        else {
+            EncodeMerge mergeTask = new EncodeMerge(temp, task.getResult());
+            merges.add(mergeTask);
+            temp = mergeTask.getResult();
+        }
     }
 
     @Override

@@ -18,6 +18,8 @@ import ar.edu.unq.concurle.tasks.merges.DecodeMerge;
 
 public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, DecodeMerge, String> {
     private final int amountWorkers;
+    private List<DecodeMerge> merges = new ArrayList<DecodeMerge>();;
+    private FutureString      temp   = null;
 
     public RleDecodeStrategy(int amountWorkers) {
         this.amountWorkers = amountWorkers;
@@ -49,9 +51,6 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, Decode
         ByteBuffer buffer = ByteBuffer.wrap(inputData);
         List<DecodeTask> tasks = new ArrayList<DecodeTask>();
 
-        List<DecodeMerge> merges = new ArrayList<DecodeMerge>();
-        FutureString temp = null;
-
         for (int w = 0; w < amountWorkers; w++) {
 
             int bloquesWorker = cantParaWorkers + (w < resto ? 1 : 0);
@@ -67,17 +66,21 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, Decode
             DecodeTask task = new DecodeTask(combined);
             tasks.add(task);
 
-            if (w == 0) {
-                temp = task.getResult();
-            }
-            else {
-                DecodeMerge mergeTask = new DecodeMerge(temp, task.getResult());
-                merges.add(mergeTask);
-                temp = mergeTask.getResult();
-            }
+            addToMerge(w, task);
         }
 
         return new Pair<List<DecodeTask>, List<DecodeMerge>>(tasks, merges);
+    }
+
+    private void addToMerge(int index, DecodeTask task) {
+        if (index == 0) {
+            temp = task.getResult();
+        }
+        else {
+            DecodeMerge mergeTask = new DecodeMerge(temp, task.getResult());
+            merges.add(mergeTask);
+            temp = mergeTask.getResult();
+        }
     }
 
     @Override
