@@ -41,7 +41,18 @@ build
 # Ignore Kotlin plugin data
 .kotlin
 
+# Ignore haskell checker
+comparar
+test.hi
+test.hs
+test.o
+
+# Ignore test txt and bin files
 /*.txt
 /*.bin
+
+# Ignore output from benchmark Runnner
 output.csv
+
+# Ignore vscode config
 .vscode

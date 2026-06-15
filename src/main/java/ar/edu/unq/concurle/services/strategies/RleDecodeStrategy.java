@@ -7,14 +7,16 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 import ar.edu.unq.concurle.concurrency.interfaces.FutureString;
+import ar.edu.unq.concurle.models.Pair;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.tasks.DecodeTask;
+import ar.edu.unq.concurle.tasks.merges.DecodeMerge;
 
-public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String> {
+public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, DecodeMerge, String> {
     private final int amountWorkers;
 
     public RleDecodeStrategy(int amountWorkers) {
@@ -35,8 +37,8 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String
     
 
     @Override
-    public List<DecodeTask> createTasks(byte[] inputData) {
-       if (inputData == null || inputData.length == 0) return new LinkedList<>();
+    public Pair<List<DecodeTask>, List<DecodeMerge>> createTasks(byte[] inputData) {
+       if (inputData == null || inputData.length == 0) return new Pair<List<DecodeTask>, List<DecodeMerge>>(List.of(), List.of());
         //Divido el tamaño del archivo en 8, eso me da la cantidad de bloques. Un bloque son 8 bytes, donde esta la representacion:
         //   * primeros 4 bytes => caracter en codificacion RLE
         //   * segundos 4 bytes => cant consecutiva que aparece el caracter, tambien en codificacion RLE
@@ -45,8 +47,10 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String
         int resto = cantBloques % amountWorkers; //En caso que la division no es cero, debo repartir el resto entre workers
         
         ByteBuffer buffer = ByteBuffer.wrap(inputData);
-        List<DecodeTask> tasks = new LinkedList<>();
-        FutureString lastLeft = null;
+        List<DecodeTask> tasks = new ArrayList<DecodeTask>();
+
+        List<DecodeMerge> merges = new ArrayList<DecodeMerge>();
+        FutureString temp = null;
 
         for (int w = 0; w < amountWorkers; w++) {
 
@@ -60,17 +64,24 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String
             //flip() sirve para colocar la posicion devuelta en 0. Sin esto la posicion es el limite del bytebuffer que se fue 
             // moviendo a medida que lo escribi con putInt()
             combined.flip(); 
-            DecodeTask task = new DecodeTask(combined, lastLeft);
+            DecodeTask task = new DecodeTask(combined);
             tasks.add(task);
 
-            lastLeft = task.getResult();
+            if (w == 0) {
+                temp = task.getResult();
+            }
+            else {
+                DecodeMerge mergeTask = new DecodeMerge(temp, task.getResult());
+                merges.add(mergeTask);
+                temp = mergeTask.getResult();
+            }
         }
 
-        return tasks;
+        return new Pair<List<DecodeTask>, List<DecodeMerge>>(tasks, merges);
     }
 
     @Override
-    public String extractResults(List<DecodeTask> tasks) {
+    public String extractResults(List<DecodeMerge> tasks) {
         if (tasks.isEmpty()) {
             return "";
         }
@@ -84,5 +95,4 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, String
                     codificación UTF-8. Si el archivo existe, se sobrescribe.*/
         Files.writeString(Paths.get(filePath), result, StandardCharsets.UTF_8);
     }
-    
 }

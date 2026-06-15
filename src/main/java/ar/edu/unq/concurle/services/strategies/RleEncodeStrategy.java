@@ -1,6 +1,7 @@
 package ar.edu.unq.concurle.services.strategies;
 
 import ar.edu.unq.concurle.concurrency.interfaces.FutureTokens;
+import ar.edu.unq.concurle.models.Pair;
 import ar.edu.unq.concurle.models.RleToken;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.tasks.EncodeTask;
@@ -12,12 +13,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, EncodeMerge, List<RleToken>> {
     private final int amountWorkers;
-    private List<EncodeMerge> merges = new LinkedList<EncodeMerge>();
 
     public RleEncodeStrategy(int amountWorkers) {
         this.amountWorkers = amountWorkers;
@@ -29,14 +29,16 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, Encode
     }
 
     @Override
-    public List<EncodeTask> createTasks(String input) {
-        if (input == null || input.isEmpty()) return new LinkedList<>();
+    public Pair<List<EncodeTask>, List<EncodeMerge>> createTasks(String input) {
+        if (input == null || input.isEmpty()) return new Pair<List<EncodeTask>, List<EncodeMerge>>(List.of(), List.of());
 
         int segmentSize = Math.max(1, input.length() / this.amountWorkers);
 
-        List<EncodeTask> tasks = new LinkedList<>();
-        FutureTokens temp = null;
+        List<EncodeTask> tasks = new ArrayList<EncodeTask>();
         int totalLength = input.length();
+        
+        List<EncodeMerge> merges = new ArrayList<EncodeMerge>();
+        FutureTokens temp = null;
 
         for (int i = 0; i < totalLength; i += segmentSize) {
             int end = Math.min(i + segmentSize, totalLength);
@@ -55,11 +57,11 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, Encode
             } 
         }
 
-        return tasks;
+        return new Pair<List<EncodeTask>, List<EncodeMerge>>(tasks, merges);
     }
 
     @Override
-    public List<RleToken> extractResults(List<EncodeTask> tasks) {
+    public List<RleToken> extractResults(List<EncodeMerge> tasks) {
         if (tasks.isEmpty()) {
             return List.of();
         }
@@ -77,10 +79,5 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, Encode
 
         for (RleToken token : result) token.write(out);
         out.close();
-    }
-
-    @Override
-    public List<EncodeMerge> getTasks(String inputData) {
-        return merges;
     }
 }

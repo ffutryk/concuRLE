@@ -12,7 +12,7 @@ public class DecodeTaskTest {
     void deberiaDecodificarUnBufferVacio() {
         ByteBuffer bytes = ByteBuffer.allocate(0);
 
-        DecodeTask task = new DecodeTask(bytes,null);
+        DecodeTask task = new DecodeTask(bytes);
 
         task.run();
 
@@ -26,7 +26,7 @@ public class DecodeTaskTest {
         bytes.putInt(1);
         bytes.flip();
 
-        DecodeTask task = new DecodeTask(bytes,null);
+        DecodeTask task = new DecodeTask(bytes);
 
         task.run();
 
@@ -44,7 +44,7 @@ public class DecodeTaskTest {
         bytes.putInt(1);
         bytes.flip();
 
-        DecodeTask task = new DecodeTask(bytes,null);
+        DecodeTask task = new DecodeTask(bytes);
 
         task.run();
 

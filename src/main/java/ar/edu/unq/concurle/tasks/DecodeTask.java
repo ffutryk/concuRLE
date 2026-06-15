@@ -8,23 +8,15 @@ import ar.edu.unq.concurle.models.RleToken;
 
 public class DecodeTask extends Task {
     private final ByteBuffer    segment;
-    private final FutureString  leftResult;
     private final PromiseString result = new PromiseString();
 
-    public DecodeTask(ByteBuffer segment, FutureString leftResult) {
+    public DecodeTask(ByteBuffer segment) {
         this.segment = segment;
-        this.leftResult = leftResult;
     }
 
     @Override
     public void run() {
         String myTokens = decode(this.segment);
-
-        if (this.leftResult != null) {
-            String leftString = leftResult.await();
-            myTokens = leftString.concat(myTokens);
-        }
-
         this.result.set(myTokens);
     }
 

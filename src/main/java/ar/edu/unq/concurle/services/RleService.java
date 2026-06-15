@@ -2,6 +2,7 @@ package ar.edu.unq.concurle.services;
 
 import ar.edu.unq.concurle.concurrency.ThreadPool;
 import ar.edu.unq.concurle.concurrency.WorkerCounter;
+import ar.edu.unq.concurle.models.Pair;
 import ar.edu.unq.concurle.services.interfaces.RleStrategy;
 import ar.edu.unq.concurle.services.strategies.RleDecodeStrategy;
 import ar.edu.unq.concurle.services.strategies.RleEncodeStrategy;
@@ -41,21 +42,20 @@ public class RleService {
 
         I inputData = strategy.read(inputFile);
 
-        List<T> tasks = strategy.createTasks(inputData);
-        List<TM> tasks2 = strategy.getTasks(inputData);
+        Pair<List<T>, List<TM>> tasks = strategy.createTasks(inputData);
 
-        for (T task : tasks) {
+        for (T task : tasks.first()) {
             pool.launch(task);
         }
 
-        for (TM mergeTask : tasks2) {
+        for (TM mergeTask : tasks.second()) {
             pool.launch(mergeTask);
         }
 
         pool.stop();
         counter.await();
 
-        R result = strategy.extractResults(tasks);
+        R result = strategy.extractResults(tasks.second());
         strategy.write(outputFile, result);
 
         long elapsed = System.nanoTime() - start;
