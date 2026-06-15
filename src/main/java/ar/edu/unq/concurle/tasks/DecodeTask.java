@@ -25,13 +25,13 @@ public class DecodeTask extends Task {
     }
 
     private String decode(ByteBuffer segment) {
-        String tokens = new String();
+        StringBuilder tokens = new StringBuilder();
 
         while (segment.remaining() >= 8) {
             RleToken token = RleToken.read(segment);
-            tokens = tokens.concat(token.decode());
+            tokens = tokens.append(token.decode());
         }
 
-        return tokens;
+        return tokens.toString();
     }
 }
