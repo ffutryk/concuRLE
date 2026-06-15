@@ -81,12 +81,14 @@ public class RleDecodeStrategy implements RleStrategy<byte[], DecodeTask, Decode
     }
 
     @Override
-    public String extractResults(List<DecodeMerge> tasks) {
-        if (tasks.isEmpty()) {
+    public String extractResults(Pair<List<DecodeTask>, List<DecodeMerge>> tasks) {
+        if (tasks.second().isEmpty() && tasks.first().isEmpty()) {
             return "";
+        } else if (tasks.second().isEmpty()) {
+            return tasks.first().getLast().getResult().await();
         }
 
-        return tasks.getLast().getResult().await();
+        return tasks.second().getLast().getResult().await();
     }
 
     @Override

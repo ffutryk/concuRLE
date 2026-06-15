@@ -61,12 +61,14 @@ public class RleEncodeStrategy implements RleStrategy<String, EncodeTask, Encode
     }
 
     @Override
-    public List<RleToken> extractResults(List<EncodeMerge> tasks) {
-        if (tasks.isEmpty()) {
+    public List<RleToken> extractResults(Pair<List<EncodeTask>, List<EncodeMerge>> tasks) {
+        if (tasks.second().isEmpty() && tasks.first().isEmpty()) {
             return List.of();
+        } else if (tasks.second().isEmpty()) {
+            return tasks.first().getLast().getResult().await();
         }
 
-        return tasks.getLast().getResult().await();
+        return tasks.second().getLast().getResult().await();
     }
 
     @Override

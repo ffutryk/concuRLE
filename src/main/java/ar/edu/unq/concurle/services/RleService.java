@@ -55,7 +55,7 @@ public class RleService {
         pool.stop();
         counter.await();
 
-        R result = strategy.extractResults(tasks.second());
+        R result = strategy.extractResults(tasks);
         strategy.write(outputFile, result);
 
         long elapsed = System.nanoTime() - start;

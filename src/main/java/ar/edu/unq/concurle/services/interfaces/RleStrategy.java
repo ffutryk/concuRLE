@@ -10,6 +10,6 @@ import java.util.List;
 public interface RleStrategy<I, T extends Task, TM extends MergeTask<R>, R> {
     I read(String filePath) throws IOException;
     Pair<List<T>, List<TM>> createTasks(I inputData);
-    R extractResults(List<TM> tasks);
+    R extractResults(Pair<List<T>, List<TM>> tasks);
     void write(String filePath, R result) throws IOException;
 }
