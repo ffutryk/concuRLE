@@ -42,10 +42,7 @@ build
 .kotlin
 
 # Ignore haskell checker
-comparar
-test.hi
-test.hs
-test.o
+comparar*
 
 # Ignore test txt and bin files
 /*.txt
