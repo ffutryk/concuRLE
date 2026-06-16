@@ -22,17 +22,17 @@ public class BenchmarkRunner {
 
             // Warmups
             for (int i = 0; i < warmupPerSide; i++) {
-                executeTask("input/large/low.txt", "txt", false);
+                task("encode", "input/large/low.txt", "temp.bin", 16, 128, true);
             }
             for (int i = 0; i < warmupPerSide; i++) {
-                executeTask("input/large/low.bin", "bin", false);
+                task("decode", "input/large/low.bin", "temp.txt", 16, 128, true);
             }
 
 
             for (String path : getFilesFromRoot()) {
                 String ext = path.substring(path.lastIndexOf('.') + 1); 
 
-                executeTask(path, ext, true);
+                executeTask(path, ext);
             }
 
             Files.deleteIfExists(Paths.get("temp.txt"));
@@ -42,7 +42,7 @@ public class BenchmarkRunner {
         } 
     }
 
-    private static void executeTask(String path, String ext, boolean shouldWrite) throws IOException, InterruptedException {
+    private static void executeTask(String path, String ext) throws IOException, InterruptedException {
         for(int i = 16; i >= 1; i = i/2) {
             if (i == 2) {
                 continue; // Por algun motivo no pide 2 workers
@@ -52,7 +52,7 @@ public class BenchmarkRunner {
             String mode    = ext.equals("txt") ? "encode" : "decode";
 
             //System.out.println(ext.equals("txt") + " " + tempExt + " " + mode + " "+ i);
-            task(mode, path, "temp"+tempExt, i, 128, shouldWrite);
+            task(mode, path, "temp"+tempExt, i, 128, false);
         }
     }
 
@@ -69,7 +69,7 @@ public class BenchmarkRunner {
                 .collect(Collectors.toList());
     }
 
-    private static void task(String mode, String input, String output, int workers, int bufferSize, boolean shouldWrite) throws IOException, InterruptedException {
+    private static void task(String mode, String input, String output, int workers, int bufferSize, boolean isWarmup) throws IOException, InterruptedException {
         RleService service = new RleService(workers, bufferSize);
 
         long timePassed = switch (mode.toLowerCase()) {
@@ -78,7 +78,7 @@ public class BenchmarkRunner {
             default -> throw new RuntimeException("El modo ingresado no es valido");
         };
 
-        if(shouldWrite) {
+        if(!isWarmup) {
             writeOutput(mode, input, workers, timePassed); 
         }
     }
