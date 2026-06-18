@@ -32,6 +32,10 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
+javadoc {
+    destinationDir = file("${buildDir}/docs/javadoc")
+}
+
 application {
     mainClass = 'ar.edu.unq.concurle.Main'
 }
