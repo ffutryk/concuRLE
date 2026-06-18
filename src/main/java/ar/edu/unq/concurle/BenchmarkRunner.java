@@ -14,20 +14,12 @@ import com.opencsv.CSVWriter;
 import ar.edu.unq.concurle.services.RleService;
 
 public class BenchmarkRunner {
-    private static final int warmupPerSide = 50;
-
     public static void main(String[] args) {
         try {
             initializeCSV();
 
             // Warmups
-            for (int i = 0; i < warmupPerSide; i++) {
-                task("encode", "input/large/low.txt", "temp.bin", 16, 128, true);
-            }
-            for (int i = 0; i < warmupPerSide; i++) {
-                task("decode", "input/large/low.bin", "temp.txt", 16, 128, true);
-            }
-
+            warmup();
 
             for (String path : getFilesFromRoot()) {
                 String ext = path.substring(path.lastIndexOf('.') + 1); 
@@ -40,6 +32,23 @@ public class BenchmarkRunner {
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         } 
+    }
+
+    private static void warmup() throws IOException, InterruptedException {
+        final int warmupPerSide = 50;
+
+        for (int i = 0; i < warmupPerSide; i++) {
+            task("encode", "input/large/low.txt", "temp.bin", 16, 128, true);
+        }
+        for (int i = 0; i < warmupPerSide; i++) {
+            task("decode", "input/large/low.bin", "temp.txt", 16, 128, true);
+        }
+        for (int i = 0; i < warmupPerSide; i++) {
+            task("encode", "input/large/high.txt", "temp.bin", 16, 128, true);
+        }
+        for (int i = 0; i < warmupPerSide; i++) {
+            task("decode", "input/large/high.bin", "temp.txt", 16, 128, true);
+        }
     }
 
     private static void executeTask(String path, String ext) throws IOException, InterruptedException {
