@@ -43,8 +43,8 @@ public class EncodeTask extends Task {
         try {
             LinkedList<RleToken> tokens = encode(this.segment);
 
-            if(this.leftBorder != null) mergeLeft(tokens);
             if(this.rightBorder != null) publishLastToRight(tokens);
+            if(this.leftBorder != null) mergeLeft(tokens);
 
             this.results = tokens;
         } catch (InterruptedException e) {
